@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore a stunning, interactive 3D-like Solar System built with HTML, Vanilla CSS, and pure JavaScript. A high-fidelity astronomical dashboard.">
+  <title>Cosmic Journey - Interactive 3D Solar System</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+  <!-- Background Canvas for dynamic starfield and nebulae -->
+  <canvas id="stars-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-container">
+    <!-- Header/Dashboard Title -->
+    <header class="dashboard-header">
+      <div class="header-logo">
+        <svg class="icon-pulse" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4" fill="var(--color-sun-glow)"></circle>
+          <path d="M12 2v2M12 20v2M2 12h2M20 12h2M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <div class="title-group">
+          <h1>ORBITALIS</h1>
+          <span class="subtitle">Interactive Cosmic Simulator</span>
+        </div>
+      </div>
+      
+      <div class="system-stats">
+        <div class="stat-item">
+          <span class="stat-label">SYSTEM TIME</span>
+          <span class="stat-value" id="system-time">00:00:00 UTC</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">STATUS</span>
+          <span class="stat-value status-online" id="status-val">SIMULATING</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Viewport Space -->
+    <main class="simulation-viewport" id="viewport">
+      <div class="system-orbit-plane view-3d" id="orbit-plane">
+        
+        <!-- The Sun -->
+        <div class="sun-container" id="sun-node">
+          <div class="sun">
+            <div class="sun-corona"></div>
+          </div>
+          <div class="sun-tooltip">
+            <h3>THE SUN</h3>
+            <p>Yellow Dwarf (G2V)</p>
+          </div>
+        </div>
+
+        <!-- Mercury Orbit & Planet -->
+        <div class="orbit mercury-orbit"></div>
+        <div class="planet-container mercury-container" data-planet="mercury">
+          <div class="planet mercury" id="mercury-body">
+            <div class="shadow-overlay"></div>
+          </div>
+          <div class="planet-tooltip">Mercury</div>
+        </div>
+
+        <!-- Venus Orbit & Planet -->
+        <div class="orbit venus-orbit"></div>
+        <div class="planet-container venus-container" data-planet="venus">
+          <div class="planet venus" id="venus-body">
+            <div class="shadow-overlay"></div>
+          </div>
+          <div class="planet-tooltip">Venus</div>
+        </div>
+
+        <!-- Earth Orbit & Planet -->
+        <div class="orbit earth-orbit"></div>
+        <div class="planet-container earth-container" data-planet="earth">
+          <!-- Earth wrapper has planet and its moon system -->
+          <div class="planet-wrapper">
+            <div class="planet earth" id="earth-body">
+              <div class="shadow-overlay"></div>
+              <!-- Faint atmosphere glow -->
+              <div class="atmosphere"></div>
+            </div>
+            <!-- Interactive Earth Moon -->
+            <div class="moon-orbit">
+              <div class="moon-container">
+                <div class="moon"></div>
+              </div>
+            </div>
+          </div>
+          <div class="planet-tooltip">Earth</div>
+        </div>
+
+        <!-- Mars Orbit & Planet -->
+        <div class="orbit mars-orbit"></div>
+        <div class="planet-container mars-container" data-planet="mars">
+          <div class="planet mars" id="mars-body">
+            <div class="shadow-overlay"></div>
+          </div>
+          <div class="planet-tooltip">Mars</div>
+        </div>
+
+        <!-- Asteroid Belt -->
+        <div class="asteroid-belt-container" id="asteroid-belt">
+          <div class="asteroid-ring ring-1"></div>
+          <div class="asteroid-ring ring-2"></div>
+          <div class="asteroid-ring ring-3"></div>
+        </div>
+
+        <!-- Jupiter Orbit & Planet -->
+        <div class="orbit jupiter-orbit"></div>
+        <div class="planet-container jupiter-container" data-planet="jupiter">
+          <div class="planet jupiter" id="jupiter-body">
+            <div class="shadow-overlay"></div>
+            <div class="jupiter-storm"></div>
+          </div>
+          <div class="planet-tooltip">Jupiter</div>
+        </div>
+
+        <!-- Saturn Orbit & Planet -->
+        <div class="orbit saturn-orbit"></div>
+        <div class="planet-container saturn-container" data-planet="saturn">
+          <div class="planet-wrapper">
+            <div class="planet saturn" id="saturn-body">
+              <div class="shadow-overlay"></div>
+            </div>
+            <div class="saturn-rings"></div>
+          </div>
+          <div class="planet-tooltip">Saturn</div>
+        </div>
+
+        <!-- Uranus Orbit & Planet -->
+        <div class="orbit uranus-orbit"></div>
+        <div class="planet-container uranus-container" data-planet="uranus">
+          <div class="planet-wrapper">
+            <div class="planet uranus" id="uranus-body">
+              <div class="shadow-overlay"></div>
+            </div>
+            <div class="uranus-rings"></div>
+          </div>
+          <div class="planet-tooltip">Uranus</div>
+        </div>
+
+        <!-- Neptune Orbit & Planet -->
+        <div class="orbit neptune-orbit"></div>
+        <div class="planet-container neptune-container" data-planet="neptune">
+          <div class="planet neptune" id="neptune-body">
+            <div class="shadow-overlay"></div>
+          </div>
+          <div class="planet-tooltip">Neptune</div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Glassmorphic Control Dashboard -->
+    <section class="control-dashboard" aria-label="Simulation Controls">
+      <div class="control-section">
+        <h3>PERSPECTIVE</h3>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-3d" aria-label="Activate 3D Perspective View">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            <span>3D Angle</span>
+          </button>
+          <button class="btn" id="btn-2d" aria-label="Activate 2D Flat View">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>2D Flat</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-divider" aria-hidden="true"></div>
+
+      <div class="control-section">
+        <h3>ORBITS</h3>
+        <div class="orbit-actions">
+          <button class="btn btn-circle" id="btn-play-pause" aria-label="Play or Pause Orbit Animations">
+            <svg id="play-pause-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <!-- Pause icon as default -->
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          </button>
+          
+          <div class="speed-control">
+            <button class="btn btn-small" id="btn-slower" aria-label="Decrease Orbit Speed">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 19 2 12 11 5 11 19"></polygon>
+                <polygon points="22 19 13 12 22 5 22 19"></polygon>
+              </svg>
+            </button>
+            <span class="speed-readout" id="speed-factor">1.0x</span>
+            <button class="btn btn-small" id="btn-faster" aria-label="Increase Orbit Speed">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 19 22 12 13 5 13 19"></polygon>
+                <polygon points="2 19 11 12 2 5 2 19"></polygon>
+              </svg>
+            </button>
+          </div>
+
+          <button class="btn" id="btn-reset" aria-label="Reset Orbits Position">
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Planet Explorer Dock Quick Navigation -->
+    <nav class="planet-dock" aria-label="Direct Planet Navigation">
+      <div class="dock-title">NAVIGATOR</div>
+      <div class="dock-planets">
+        <button class="dock-btn" data-target="mercury" aria-label="Select Mercury">
+          <span class="dock-dot dot-mercury"></span>
+          <span class="dock-label">Mercury</span>
+        </button>
+        <button class="dock-btn" data-target="venus" aria-label="Select Venus">
+          <span class="dock-dot dot-venus"></span>
+          <span class="dock-label">Venus</span>
+        </button>
+        <button class="dock-btn" data-target="earth" aria-label="Select Earth">
+          <span class="dock-dot dot-earth"></span>
+          <span class="dock-label">Earth</span>
+        </button>
+        <button class="dock-btn" data-target="mars" aria-label="Select Mars">
+          <span class="dock-dot dot-mars"></span>
+          <span class="dock-label">Mars</span>
+        </button>
+        <button class="dock-btn" data-target="jupiter" aria-label="Select Jupiter">
+          <span class="dock-dot dot-jupiter"></span>
+          <span class="dock-label">Jupiter</span>
+        </button>
+        <button class="dock-btn" data-target="saturn" aria-label="Select Saturn">
+          <span class="dock-dot dot-saturn"></span>
+          <span class="dock-label">Saturn</span>
+        </button>
+        <button class="dock-btn" data-target="uranus" aria-label="Select Uranus">
+          <span class="dock-dot dot-uranus"></span>
+          <span class="dock-label">Uranus</span>
+        </button>
+        <button class="dock-btn" data-target="neptune" aria-label="Select Neptune">
+          <span class="dock-dot dot-neptune"></span>
+          <span class="dock-label">Neptune</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Planet Detail Card Sidebar -->
+    <aside class="detail-sidebar" id="detail-card" aria-hidden="true">
+      <button class="close-btn" id="btn-close-card" aria-label="Close Planet Explorer Card">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="detail-content">
+        <!-- Rotating Holographic Preview -->
+        <div class="hologram-viewport">
+          <div class="hologram-stage">
+            <div class="holo-planet" id="card-planet-preview">
+              <div class="holo-planet-shadow"></div>
+              <!-- Dynamically populated rings if needed -->
+              <div id="card-planet-rings" class="holo-rings"></div>
+            </div>
+            <div class="holo-glow"></div>
+            <div class="holo-ring-base"></div>
+          </div>
+        </div>
+
+        <div class="planet-identity">
+          <h2 id="card-planet-name">EARTH</h2>
+          <span class="planet-tag" id="card-planet-type">Terrestrial Planet</span>
+        </div>
+
+        <div class="planet-facts-grid">
+          <div class="fact-box">
+            <span class="fact-lbl">DISTANCE FROM SUN</span>
+            <span class="fact-val" id="card-distance">1.00 AU</span>
+          </div>
+          <div class="fact-box">
+            <span class="fact-lbl">ORBITAL PERIOD</span>
+            <span class="fact-val" id="card-period">365.25 Days</span>
+          </div>
+          <div class="fact-box">
+            <span class="fact-lbl">EQUATORIAL RADIUS</span>
+            <span class="fact-val" id="card-radius">6,371 km</span>
+          </div>
+          <div class="fact-box">
+            <span class="fact-lbl">KNOWN MOONS</span>
+            <span class="fact-val" id="card-moons">1 Moon</span>
+          </div>
+          <div class="fact-box full-width">
+            <span class="fact-lbl">AVERAGE TEMPERATURE</span>
+            <span class="fact-val" id="card-temp">15°C (59°F)</span>
+          </div>
+        </div>
+
+        <div class="fact-description">
+          <h3>ARCHIVE DATA</h3>
+          <p id="card-description">
+            Earth is the third planet from the Sun and the only astronomical object known to harbor life. About 29.2% of Earth's surface is land, while the remaining 70.8% is covered with water, mostly by oceans.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Inline SVG filters for procedural textures -->
+  <svg style="display: none;" aria-hidden="true">
+    <defs>
+      <!-- Mercury: Rocky Cratered Bump Map -->
+      <filter id="mercury-crater-filter">
+        <feTurbulence type="fractalNoise" baseFrequency="0.15" numOctaves="4" result="noise" />
+        <feDiffuseLighting in="noise" lighting-color="#fff" surfaceScale="2.5" result="light">
+          <feDistantLight azimuth="45" elevation="60" />
+        </feDiffuseLighting>
+        <feBlend mode="multiply" in="SourceGraphic" in2="light" />
+      </filter>
+
+      <!-- Venus: Swirling Acid Clouds -->
+      <filter id="venus-clouds-filter">
+        <feTurbulence type="turbulence" baseFrequency="0.04 0.12" numOctaves="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+      <!-- Earth: Swirling Storm & Continent Distortion -->
+      <filter id="earth-clouds-filter">
+        <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="4" result="noise" />
+        <feColorMatrix type="matrix" values="
+          1 0 0 0 0
+          0 1 0 0 0
+          0 0 1 0 0
+          0 0 0 1.5 -0.3" result="highContrast" />
+        <feDisplacementMap in="SourceGraphic" in2="highContrast" scale="4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+      <!-- Mars: Dusty Sand Surface Grain -->
+      <filter id="mars-dust-filter">
+        <feTurbulence type="fractalNoise" baseFrequency="0.25" numOctaves="3" result="noise" />
+        <feDiffuseLighting in="noise" lighting-color="#fff" surfaceScale="1.4" result="light">
+          <feDistantLight azimuth="45" elevation="65" />
+        </feDiffuseLighting>
+        <feBlend mode="multiply" in="SourceGraphic" in2="light" />
+      </filter>
+
+      <!-- Jupiter & Saturn: Turbulent Gas Giant Swirls -->
+      <filter id="gas-giant-filter">
+        <feTurbulence type="turbulence" baseFrequency="0.015 0.1" numOctaves="4" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <script src="script.js"></script>
+</body>
+</html>
